@@ -3,17 +3,27 @@
 
 #include <stdint.h>
 
-typedef struct {
+typedef struct
+{
     void (*setRed)(uint8_t dutyCycle);
     void (*setGreen)(uint8_t dutyCycle);
     void (*setBlue)(uint8_t dutyCycle);
-} RGB_LED_t;
+} RGB_LED_Driver;
 
-void RGB_LED_Init(RGB_LED_t *driver);
+typedef struct
+{
+    uint8_t red;
+    uint8_t green;
+    uint8_t blue;
+} RGB_Color;
 
-void RGB_LED_SetColor(RGB_LED_t *driver,
-                      uint8_t red,
-                      uint8_t green,
-                      uint8_t blue);
+void RGB_LED_Init(const RGB_LED_Driver *driver);
 
-#endif 
+void RGB_LED_SetColor(
+    uint8_t red,
+    uint8_t green,
+    uint8_t blue);
+
+RGB_Color RGB_LED_GetColor(void);
+
+#endif

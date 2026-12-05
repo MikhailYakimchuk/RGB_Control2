@@ -1,67 +1,63 @@
 #include "ti_msp_dl_config.h"
+
 #include "hal/pwm.h"
+#include "hal/uart.h"
+
 #include "app/rgb_led.h"
+#include "app/modes.h"
+#include "app/cli.h"
 
-#define CPU_CYCLES_PER_MS 32000U
-#define TEST_DELAY_MS 1000U
-#define COLOR_MAX 255U
-
-void delay(uint32_t ms)
+static void SetRed(uint8_t value)
 {
-    DL_Common_delayCycles(CPU_CYCLES_PER_MS * ms);
+    PWM_SetDutyCycle(PWM_RED, value);
 }
 
-static void SetRed(uint8_t dutyCycle)
+static void SetGreen(uint8_t value)
 {
-    PWM_SetDutyCycle(PWM_RED, dutyCycle);
+    PWM_SetDutyCycle(PWM_GREEN, value);
 }
 
-static void SetGreen(uint8_t dutyCycle)
+static void SetBlue(uint8_t value)
 {
-    PWM_SetDutyCycle(PWM_GREEN, dutyCycle);
+    PWM_SetDutyCycle(PWM_BLUE, value);
 }
 
-static void SetBlue(uint8_t dutyCycle)
+static const RGB_LED_Driver rgbDriver =
 {
-    PWM_SetDutyCycle(PWM_BLUE, dutyCycle);
-}
+    .setRed = SetRed,
+    .setGreen = SetGreen,
+    .setBlue = SetBlue
+};
+
+static const CLI_Driver cliDriver =
+{
+    .sendString = UART_SendString,
+    .readByte = UART_ReadByte,
+
+    .setMode = Modes_SetMode,
+    .getMode = Modes_GetMode,
+
+    .setRGB = RGB_LED_SetColor,
+    .getRGB = RGB_LED_GetColor
+};
 
 int main(void)
 {
     SYSCFG_DL_init();
 
     PWM_Init();
+    UART_Init();
 
-    RGB_LED_t rgb = {
-        .setRed = SetRed,
-        .setGreen = SetGreen,
-        .setBlue = SetBlue
-    };
+    RGB_LED_Init(&rgbDriver);
+    Modes_Init();
+    CLI_Init(&cliDriver);
 
-    RGB_LED_Init(&rgb);
-while (1)
-{
-    RGB_LED_SetColor(&rgb, COLOR_MAX, 0, COLOR_MAX);
-    delay(TEST_DELAY_MS);
+    UART_SendString(
+        "System ready. Type help\r\n");
 
-    PWM_DisableChannel(PWM_RED);
-    delay(TEST_DELAY_MS);
-
-    PWM_EnableChannel(PWM_RED);
-    delay(TEST_DELAY_MS);
-}
-    // while (1)
-    // {
-    //     RGB_LED_SetColor(&rgb, COLOR_MAX, 0, 0);
-    //     delay(TEST_DELAY_MS);
-
-    //     RGB_LED_SetColor(&rgb, 0, COLOR_MAX, 0);
-    //     delay(TEST_DELAY_MS);
-
-    //     RGB_LED_SetColor(&rgb, 0, 0, COLOR_MAX);
-    //     delay(TEST_DELAY_MS);
-
-    //     RGB_LED_SetColor(&rgb, 0, 0, 0);
-    //     delay(TEST_DELAY_MS);
-    // }
+    while (1)
+    {
+        CLI_Process();
+        Modes_Process();
+    }
 }

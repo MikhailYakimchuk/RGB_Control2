@@ -82,7 +82,8 @@ empty.o: ../empty.c \
  C:/TI/mspm0_sdk_2_12_00_08/source/ti/driverlib/m0p/sysctl/dl_sysctl_mspm0l11xx_l13xx.h \
  C:/TI/mspm0_sdk_2_12_00_08/source/ti/driverlib/m0p/dl_interrupt.h \
  C:/TI/mspm0_sdk_2_12_00_08/source/ti/driverlib/m0p/dl_systick.h \
- ../hal/pwm.h ../app/rgb_led.h
+ ../hal/pwm.h ../hal/uart.h ../app/rgb_led.h ../app/modes.h \
+ ../app/cli.h
 ti_msp_dl_config.h:
 C:/TI/mspm0_sdk_2_12_00_08/source/ti/devices/msp/msp.h:
 C:/TI/mspm0_sdk_2_12_00_08/source/ti/devices/DeviceFamily.h:
@@ -165,4 +166,7 @@ C:/TI/mspm0_sdk_2_12_00_08/source/ti/driverlib/m0p/sysctl/dl_sysctl_mspm0l11xx_l
 C:/TI/mspm0_sdk_2_12_00_08/source/ti/driverlib/m0p/dl_interrupt.h:
 C:/TI/mspm0_sdk_2_12_00_08/source/ti/driverlib/m0p/dl_systick.h:
 ../hal/pwm.h:
+../hal/uart.h:
 ../app/rgb_led.h:
+../app/modes.h:
+../app/cli.h:
