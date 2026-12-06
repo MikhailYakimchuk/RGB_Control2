@@ -1,3 +1,15 @@
-.codex/ 
-.theia/ 
-AGENTS.md  AGENTS.md 
+# Build artifacts
+Debug/
+Release/
+*.obj
+*.out
+*.map
+*.d
+
+# Local tools
+.codex/
+.theia/
+
+# OS files
+.DS_Store
+Thumbs.db
