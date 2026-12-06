@@ -13,6 +13,10 @@
 /**
  * Import the modules used in this configuration.
  */
+const ADC12  = scripting.addModule("/ti/driverlib/ADC12", {}, false);
+const ADC121 = ADC12.addInstance();
+const OPA    = scripting.addModule("/ti/driverlib/OPA", {}, false);
+const OPA1   = OPA.addInstance();
 const PWM    = scripting.addModule("/ti/driverlib/PWM", {}, false);
 const PWM1   = PWM.addInstance();
 const PWM2   = PWM.addInstance();
@@ -23,6 +27,25 @@ const UART1  = UART.addInstance();
 /**
  * Write custom configuration values to the imported modules.
  */
+ADC121.$name              = "ADC12_0";
+ADC121.enableDMA          = false;
+ADC121.sampClkSrc         = "DL_ADC12_CLOCK_ULPCLK";
+ADC121.enabledInterrupts  = ["DL_ADC12_INTERRUPT_MEM0_RESULT_LOADED"];
+ADC121.sampleTime0        = "62.5ns";
+ADC121.adcMem0chansel     = "DL_ADC12_INPUT_CHAN_12";
+ADC121.peripheral.$assign = "ADC0";
+
+const Board = scripting.addModule("/ti/driverlib/Board", {}, false);
+
+OPA1.$name                 = "OPA_0";
+OPA1.cfg0PSELChannel       = "IN0_POS";
+OPA1.cfg0NSELChannel       = "IN1_NEG";
+OPA1.cfg0OutputPin         = "ENABLED";
+OPA1.In0PosPinConfig.$name = "ti_driverlib_gpio_GPIOPinGeneric6";
+OPA1.In1NegPinConfig.$name = "ti_driverlib_gpio_GPIOPinGeneric7";
+OPA1.peripheral.$assign    = "OPA0";
+OPA1.OutPinConfig.$name    = "ti_driverlib_gpio_GPIOPinGeneric8";
+
 PWM1.timerStartTimer                    = true;
 PWM1.$name                              = "PWM_RB";
 PWM1.peripheral.$assign                 = "TIMG1";
@@ -32,27 +55,25 @@ PWM1.PWM_CHANNEL_0.$name                = "ti_driverlib_pwm_PWMTimerCC0";
 PWM1.PWM_CHANNEL_0.dutyCycle            = 50;
 PWM1.PWM_CHANNEL_1.$name                = "ti_driverlib_pwm_PWMTimerCC1";
 PWM1.PWM_CHANNEL_1.dutyCycle            = 50;
-PWM1.ccp0PinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric0";
 PWM1.ccp0PinConfig.direction            = scripting.forceWrite("OUTPUT");
 PWM1.ccp0PinConfig.hideOutputInversion  = scripting.forceWrite(false);
 PWM1.ccp0PinConfig.onlyInternalResistor = scripting.forceWrite(false);
 PWM1.ccp0PinConfig.passedPeripheralType = scripting.forceWrite("Digital");
-PWM1.ccp1PinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric1";
+PWM1.ccp0PinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric0";
 PWM1.ccp1PinConfig.direction            = scripting.forceWrite("OUTPUT");
 PWM1.ccp1PinConfig.hideOutputInversion  = scripting.forceWrite(false);
 PWM1.ccp1PinConfig.onlyInternalResistor = scripting.forceWrite(false);
 PWM1.ccp1PinConfig.passedPeripheralType = scripting.forceWrite("Digital");
-
-const Board = scripting.addModule("/ti/driverlib/Board", {}, false);
+PWM1.ccp1PinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric1";
 
 PWM2.timerStartTimer                    = true;
 PWM2.ccIndex                            = [1];
 PWM2.$name                              = "PWM_G";
-PWM2.ccp1PinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric3";
 PWM2.ccp1PinConfig.direction            = scripting.forceWrite("OUTPUT");
 PWM2.ccp1PinConfig.hideOutputInversion  = scripting.forceWrite(false);
 PWM2.ccp1PinConfig.onlyInternalResistor = scripting.forceWrite(false);
 PWM2.ccp1PinConfig.passedPeripheralType = scripting.forceWrite("Digital");
+PWM2.ccp1PinConfig.$name                = "ti_driverlib_gpio_GPIOPinGeneric3";
 PWM2.PWM_CHANNEL_1.$name                = "ti_driverlib_pwm_PWMTimerCC2";
 PWM2.PWM_CHANNEL_1.dutyCycle            = 50;
 
@@ -73,6 +94,9 @@ UART1.rxPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric4";
 Board.peripheral.$suggestSolution          = "DEBUGSS";
 Board.peripheral.swclkPin.$suggestSolution = "PA20";
 Board.peripheral.swdioPin.$suggestSolution = "PA19";
+OPA1.peripheral.In0PosPin.$suggestSolution = "PA25";
+OPA1.peripheral.In1NegPin.$suggestSolution = "PA24/OPA0.IN0-";
+OPA1.peripheral.OutPin.$suggestSolution    = "PA22";
 PWM2.peripheral.$suggestSolution           = "TIMG0";
 PWM2.peripheral.ccp1Pin.$suggestSolution   = "PA13";
 SYSCTL.peripheral.$suggestSolution         = "SYSCTL";

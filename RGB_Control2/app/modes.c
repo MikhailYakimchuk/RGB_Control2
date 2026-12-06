@@ -1,20 +1,45 @@
 #include "modes.h"
+#include "light_sensor.h"
+#include "rgb_led.h"
+
+#define RGB_MAX 255U
+#define LIGHT_MAX 100U
+#define LIGHT_MIDDLE 50U
 
 static Mode currentMode;
 
 static void ProcessLightMode(void)
 {
-    // TODO: Light sensor
+    uint8_t light = LightSensor_GetPercent();
+
+    uint8_t red = 0;
+    uint8_t green = 0;
+    uint8_t blue = 0;
+
+    if (light <= LIGHT_MIDDLE)
+    {
+        green = light * RGB_MAX / LIGHT_MIDDLE;
+        blue = RGB_MAX - green;
+    }
+    else
+    {
+        red = (light - LIGHT_MIDDLE) *
+              RGB_MAX / LIGHT_MIDDLE;
+
+        green = RGB_MAX - red;
+    }
+
+    RGB_LED_SetColor(red, green, blue);
 }
 
 static void ProcessTemperatureMode(void)
 {
-    // TODO: Temperature sensor
+    
 }
 
 static void ProcessManualMode(void)
 {
-    // RGB is controlled through CLI
+    
 }
 
 void Modes_Init(void)

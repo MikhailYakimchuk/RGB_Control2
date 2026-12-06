@@ -17,9 +17,11 @@ typedef struct
     void (*setRGB)(uint8_t r, uint8_t g, uint8_t b);
     RGB_Color (*getRGB)(void);
 
+    uint8_t (*getLight)(void);
+
 } CLI_Driver;
 
 void CLI_Init(const CLI_Driver *driver);
-void CLI_Process(void);
+void CLI_Process(uint32_t now);
 
 #endif

@@ -129,6 +129,32 @@ extern "C" {
 
 
 
+/* Defines for ADC12_0 */
+#define ADC12_0_INST                                                        ADC0
+#define ADC12_0_INST_IRQHandler                                  ADC0_IRQHandler
+#define ADC12_0_INST_INT_IRQN                                    (ADC0_INT_IRQn)
+#define ADC12_0_ADCMEM_0                                      DL_ADC12_MEM_IDX_0
+#define ADC12_0_ADCMEM_0_REF                     DL_ADC12_REFERENCE_VOLTAGE_VDDA
+#define ADC12_0_ADCMEM_0_REF_VOLTAGE_V                                       3.3
+
+
+/* Defines for OPA_0 */
+#define OPA_0_INST                                                          OPA0
+#define GPIO_OPA_0_IN0POS_PORT                                             GPIOA
+#define GPIO_OPA_0_IN0POS_PIN                                     DL_GPIO_PIN_25
+#define GPIO_OPA_0_IOMUX_IN0POS                                  (IOMUX_PINCM26)
+#define GPIO_OPA_0_IOMUX_IN0POS_FUNC                IOMUX_PINCM26_PF_UNCONNECTED
+#define GPIO_OPA_0_IN1NEG_PORT                                             GPIOA
+#define GPIO_OPA_0_IN1NEG_PIN                                     DL_GPIO_PIN_24
+#define GPIO_OPA_0_IOMUX_IN1NEG                                  (IOMUX_PINCM25)
+#define GPIO_OPA_0_IOMUX_IN1NEG_FUNC                IOMUX_PINCM25_PF_UNCONNECTED
+#define GPIO_OPA_0_OUT_PORT                                                GPIOA
+#define GPIO_OPA_0_OUT_PIN                                        DL_GPIO_PIN_22
+#define GPIO_OPA_0_IOMUX_OUT                                     (IOMUX_PINCM23)
+#define GPIO_OPA_0_IOMUX_OUT_FUNC                   IOMUX_PINCM23_PF_UNCONNECTED
+
+
+
 /* clang-format on */
 
 void SYSCFG_DL_init(void);
@@ -138,6 +164,8 @@ void SYSCFG_DL_SYSCTL_init(void);
 void SYSCFG_DL_PWM_RB_init(void);
 void SYSCFG_DL_PWM_G_init(void);
 void SYSCFG_DL_UART_0_init(void);
+void SYSCFG_DL_ADC12_0_init(void);
+void SYSCFG_DL_OPA_0_init(void);
 
 
 #ifdef __cplusplus

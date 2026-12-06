@@ -1,17 +1,30 @@
 #include "cli.h"
+
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <ctype.h>
 
 #define CLI_BUFFER_SIZE 64U
 #define RGB_MAX 255L
 #define RGB_MIN 0L
+#define NUMBER_BASE 10
+
+#define MONITOR_INTERVAL_MS 500U
+
+#define CHAR_BACKSPACE 0x08U
+#define CHAR_DELETE 0x7FU
 
 static const CLI_Driver *cli;
 
 static char command[CLI_BUFFER_SIZE];
 static uint16_t position = 0;
+
 static bool overflow = false;
+static bool lightMonitor = false;
+static bool previousCR = false;
+
+static uint32_t lastUpdate = 0;
 
 static void CLI_Help(void)
 {
@@ -24,6 +37,7 @@ static void CLI_Help(void)
         "get mode      - Current mode\r\n"
         "get rgb       - Current RGB color\r\n"
         "rgb R G B     - Set RGB color\r\n"
+        "get light     - Live light level\r\n"
     );
 }
 
@@ -37,7 +51,7 @@ static bool ParseColor(const char *text, uint8_t *value)
         return false;
     }
 
-    number = strtol(text, &end, 10);
+    number = strtol(text, &end, NUMBER_BASE);
 
     if (end == text || *end != '\0' ||
         number < RGB_MIN || number > RGB_MAX)
@@ -50,50 +64,104 @@ static bool ParseColor(const char *text, uint8_t *value)
     return true;
 }
 
-static void CLI_Execute(char *text)
+static void CLI_PrintLight(void)
 {
     char response[CLI_BUFFER_SIZE];
 
-    if (strcmp(text, "help") == 0)
+    snprintf(response, sizeof(response),
+             "\rLight: %3u%%",
+             (unsigned)cli->getLight());
+
+    cli->sendString(response);
+}
+
+static void CLI_Execute(char *text, uint32_t now)
+{
+    char response[CLI_BUFFER_SIZE];
+
+    char *action = strtok(text, " \t");
+    char *argument = strtok(NULL, " \t");
+
+    if (action == NULL)
+    {
+        return;
+    }
+
+    if (strcmp(action, "help") == 0 &&
+        argument == NULL)
     {
         CLI_Help();
+        return;
     }
-    else if (strcmp(text, "mode 1") == 0)
-    {
-        cli->setMode(MODE_LIGHT);
-        cli->sendString("OK: Light mode\r\n");
-    }
-    else if (strcmp(text, "mode 2") == 0)
-    {
-        cli->setMode(MODE_TEMPERATURE);
-        cli->sendString("OK: Temperature mode\r\n");
-    }
-    else if (strcmp(text, "mode 3") == 0)
-    {
-        cli->setMode(MODE_MANUAL);
-        cli->sendString("OK: Manual mode\r\n");
-    }
-    else if (strcmp(text, "get mode") == 0)
-    {
-        snprintf(response, sizeof(response),
-                 "Mode: %d\r\n",
-                 (int)cli->getMode());
 
-        cli->sendString(response);
-    }
-    else if (strcmp(text, "get rgb") == 0)
+    if (strcmp(action, "mode") == 0 &&
+        argument != NULL &&
+        strtok(NULL, " \t") == NULL)
     {
-        RGB_Color color = cli->getRGB();
+        if (strcmp(argument, "1") == 0)
+        {
+            cli->setMode(MODE_LIGHT);
+            cli->sendString("OK: Light mode\r\n");
+            return;
+        }
 
-        snprintf(response, sizeof(response),
-                 "R: %u, G: %u, B: %u\r\n",
-                 (unsigned)color.red,
-                 (unsigned)color.green,
-                 (unsigned)color.blue);
+        if (strcmp(argument, "2") == 0)
+        {
+            cli->setMode(MODE_TEMPERATURE);
+            cli->sendString("OK: Temperature mode\r\n");
+            return;
+        }
 
-        cli->sendString(response);
+        if (strcmp(argument, "3") == 0)
+        {
+            cli->setMode(MODE_MANUAL);
+            cli->sendString("OK: Manual mode\r\n");
+            return;
+        }
     }
-    else if (strncmp(text, "rgb ", 4) == 0)
+
+    if (strcmp(action, "get") == 0 &&
+        argument != NULL &&
+        strtok(NULL, " \t") == NULL)
+    {
+        if (strcmp(argument, "mode") == 0)
+        {
+            snprintf(response, sizeof(response),
+                     "Mode: %d\r\n",
+                     (int)cli->getMode());
+
+            cli->sendString(response);
+            return;
+        }
+
+        if (strcmp(argument, "rgb") == 0)
+        {
+            RGB_Color color = cli->getRGB();
+
+            snprintf(response, sizeof(response),
+                     "R: %u, G: %u, B: %u\r\n",
+                     (unsigned)color.red,
+                     (unsigned)color.green,
+                     (unsigned)color.blue);
+
+            cli->sendString(response);
+            return;
+        }
+
+        if (strcmp(argument, "light") == 0)
+        {
+            lightMonitor = true;
+            lastUpdate = now;
+
+            cli->sendString(
+                "Press Enter to stop\r\n");
+
+            CLI_PrintLight();
+            return;
+        }
+    }
+
+    if (strcmp(action, "rgb") == 0)
     {
         uint8_t r, g, b;
 
@@ -104,10 +172,10 @@ static void CLI_Execute(char *text)
             return;
         }
 
-        char *red = strtok(text + 4, " ");
-        char *green = strtok(NULL, " ");
-        char *blue = strtok(NULL, " ");
-        char *extra = strtok(NULL, " ");
+        char *red = argument;
+        char *green = strtok(NULL, " \t");
+        char *blue = strtok(NULL, " \t");
+        char *extra = strtok(NULL, " \t");
 
         if (!ParseColor(red, &r) ||
             !ParseColor(green, &g) ||
@@ -120,33 +188,60 @@ static void CLI_Execute(char *text)
         }
 
         cli->setRGB(r, g, b);
-
         cli->sendString("OK: RGB updated\r\n");
+
+        return;
     }
-    else
-    {
-        cli->sendString(
-            "ERROR: Unknown command. Type help\r\n");
-    }
+
+    cli->sendString(
+        "ERROR: Unknown command. Type help\r\n");
 }
 
 void CLI_Init(const CLI_Driver *driver)
 {
     cli = driver;
+
     position = 0;
     overflow = false;
+    lightMonitor = false;
+    previousCR = false;
+    lastUpdate = 0;
 }
 
-void CLI_Process(void)
+void CLI_Process(uint32_t now)
 {
     uint8_t data;
 
     while (cli->readByte(&data))
     {
-        char echo[2] = {(char)data, '\0'};
-        cli->sendString(echo);
+        
+        if (data == '\n' && previousCR)
+        {
+            previousCR = false;
+            continue;
+        }
+
+        previousCR = (data == '\r');
+
+        
+        if (lightMonitor)
+        {
+            if (data == '\r' || data == '\n')
+            {
+                lightMonitor = false;
+
+                cli->sendString(
+                    "\r\nOK: Monitoring stopped\r\n");
+            }
+
+            continue;
+        }
+
+        
         if (data == '\r' || data == '\n')
         {
+            cli->sendString("\r\n");
+
             if (overflow)
             {
                 cli->sendString(
@@ -155,22 +250,61 @@ void CLI_Process(void)
             else if (position > 0)
             {
                 command[position] = '\0';
-                CLI_Execute(command);
+
+                CLI_Execute(command, now);
             }
 
             position = 0;
             overflow = false;
+
+            continue;
         }
-        else if (!overflow)
+
+        
+        if (data == CHAR_BACKSPACE ||
+            data == CHAR_DELETE)
+        {
+            if (!overflow && position > 0)
+            {
+                position--;
+
+                cli->sendString("\b \b");
+            }
+
+            continue;
+        }
+
+        
+        if (!isprint((unsigned char)data) &&
+            data != '\t')
+        {
+            continue;
+        }
+
+        
+        if (!overflow)
         {
             if (position < CLI_BUFFER_SIZE - 1U)
             {
                 command[position++] = (char)data;
+
+                char echo[] = {(char)data, '\0'};
+
+                cli->sendString(echo);
             }
             else
             {
                 overflow = true;
             }
         }
+    }
+
+    
+    if (lightMonitor &&
+        now - lastUpdate >= MONITOR_INTERVAL_MS)
+    {
+        lastUpdate = now;
+
+        CLI_PrintLight();
     }
 }

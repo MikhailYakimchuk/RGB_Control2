@@ -53,6 +53,8 @@ SYSCONFIG_WEAK void SYSCFG_DL_init(void)
     SYSCFG_DL_PWM_RB_init();
     SYSCFG_DL_PWM_G_init();
     SYSCFG_DL_UART_0_init();
+    SYSCFG_DL_ADC12_0_init();
+    SYSCFG_DL_OPA_0_init();
 }
 
 SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
@@ -61,11 +63,15 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_TimerG_reset(PWM_RB_INST);
     DL_TimerG_reset(PWM_G_INST);
     DL_UART_Main_reset(UART_0_INST);
+    DL_ADC12_reset(ADC12_0_INST);
+    DL_OPA_reset(OPA_0_INST);
 
     DL_GPIO_enablePower(GPIOA);
     DL_TimerG_enablePower(PWM_RB_INST);
     DL_TimerG_enablePower(PWM_G_INST);
     DL_UART_Main_enablePower(UART_0_INST);
+    DL_ADC12_enablePower(ADC12_0_INST);
+    DL_OPA_enablePower(OPA_0_INST);
     delay_cycles(POWER_STARTUP_DELAY);
 }
 
@@ -226,5 +232,40 @@ SYSCONFIG_WEAK void SYSCFG_DL_UART_0_init(void)
 
 
     DL_UART_Main_enable(UART_0_INST);
+}
+
+/* ADC12_0 Initialization */
+static const DL_ADC12_ClockConfig gADC12_0ClockConfig = {
+    .clockSel       = DL_ADC12_CLOCK_ULPCLK,
+    .divideRatio    = DL_ADC12_CLOCK_DIVIDE_1,
+    .freqRange      = DL_ADC12_CLOCK_FREQ_RANGE_24_TO_32,
+};
+SYSCONFIG_WEAK void SYSCFG_DL_ADC12_0_init(void)
+{
+    DL_ADC12_setClockConfig(ADC12_0_INST, (DL_ADC12_ClockConfig *) &gADC12_0ClockConfig);
+    DL_ADC12_configConversionMem(ADC12_0_INST, ADC12_0_ADCMEM_0,
+        DL_ADC12_INPUT_CHAN_12, DL_ADC12_REFERENCE_VOLTAGE_VDDA, DL_ADC12_SAMPLE_TIMER_SOURCE_SCOMP0, DL_ADC12_AVERAGING_MODE_DISABLED,
+        DL_ADC12_BURN_OUT_SOURCE_DISABLED, DL_ADC12_TRIGGER_MODE_AUTO_NEXT, DL_ADC12_WINDOWS_COMP_MODE_DISABLED);
+    DL_ADC12_setSampleTime0(ADC12_0_INST,2);
+    /* Enable ADC12 interrupt */
+    DL_ADC12_clearInterruptStatus(ADC12_0_INST,(DL_ADC12_INTERRUPT_MEM0_RESULT_LOADED));
+    DL_ADC12_enableInterrupt(ADC12_0_INST,(DL_ADC12_INTERRUPT_MEM0_RESULT_LOADED));
+    DL_ADC12_enableConversions(ADC12_0_INST);
+}
+
+static const DL_OPA_Config gOPA_0Config0 = {
+    .pselChannel    = DL_OPA_PSEL_IN0_POS,
+    .nselChannel    = DL_OPA_NSEL_IN1_NEG,
+    .mselChannel    = DL_OPA_MSEL_OPEN,
+    .gain           = DL_OPA_GAIN_N0_P1,
+    .outputPinState = DL_OPA_OUTPUT_PIN_ENABLED,
+    .choppingMode   = DL_OPA_CHOPPING_MODE_DISABLE,
+};
+
+SYSCONFIG_WEAK void SYSCFG_DL_OPA_0_init(void)
+{
+    DL_OPA_init(OPA_0_INST, (DL_OPA_Config *) &gOPA_0Config0);
+
+    DL_OPA_enable(OPA_0_INST);
 }
 

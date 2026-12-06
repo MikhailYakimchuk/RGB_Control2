@@ -17,11 +17,6 @@
    {
       "directory" : "C:/Users/mifist/Desktop/874/RGB_Control2/Debug",
       "command"   : "clang++ -D__MSPM0L1306__ -D__USE_SYSCONFIG__ -I\"C:/Users/mifist/Desktop/874/RGB_Control2\" -I\"C:/Users/mifist/Desktop/874/RGB_Control2/Debug\" -I\"C:/TI/mspm0_sdk_2_12_00_08/source/third_party/CMSIS/Core/Include\" -I\"C:/TI/mspm0_sdk_2_12_00_08/source\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
-      "file"      : "C:/Users/mifist/Desktop/874/RGB_Control2/empty copy.c"
-   },
-   {
-      "directory" : "C:/Users/mifist/Desktop/874/RGB_Control2/Debug",
-      "command"   : "clang++ -D__MSPM0L1306__ -D__USE_SYSCONFIG__ -I\"C:/Users/mifist/Desktop/874/RGB_Control2\" -I\"C:/Users/mifist/Desktop/874/RGB_Control2/Debug\" -I\"C:/TI/mspm0_sdk_2_12_00_08/source/third_party/CMSIS/Core/Include\" -I\"C:/TI/mspm0_sdk_2_12_00_08/source\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
       "file"      : "C:/Users/mifist/Desktop/874/RGB_Control2/Debug/ti_msp_dl_config.c"
    },
    {
@@ -38,5 +33,20 @@
       "directory" : "C:/Users/mifist/Desktop/874/RGB_Control2/Debug",
       "command"   : "clang++ -D__MSPM0L1306__ -D__USE_SYSCONFIG__ -I\"C:/Users/mifist/Desktop/874/RGB_Control2\" -I\"C:/Users/mifist/Desktop/874/RGB_Control2/Debug\" -I\"C:/TI/mspm0_sdk_2_12_00_08/source/third_party/CMSIS/Core/Include\" -I\"C:/TI/mspm0_sdk_2_12_00_08/source\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
       "file"      : "C:/Users/mifist/Desktop/874/RGB_Control2/app/modes.c"
+   },
+   {
+      "directory" : "C:/Users/mifist/Desktop/874/RGB_Control2/Debug",
+      "command"   : "clang++ -D__MSPM0L1306__ -D__USE_SYSCONFIG__ -I\"C:/Users/mifist/Desktop/874/RGB_Control2\" -I\"C:/Users/mifist/Desktop/874/RGB_Control2/Debug\" -I\"C:/TI/mspm0_sdk_2_12_00_08/source/third_party/CMSIS/Core/Include\" -I\"C:/TI/mspm0_sdk_2_12_00_08/source\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "C:/Users/mifist/Desktop/874/RGB_Control2/hal/adc.c"
+   },
+   {
+      "directory" : "C:/Users/mifist/Desktop/874/RGB_Control2/Debug",
+      "command"   : "clang++ -D__MSPM0L1306__ -D__USE_SYSCONFIG__ -I\"C:/Users/mifist/Desktop/874/RGB_Control2\" -I\"C:/Users/mifist/Desktop/874/RGB_Control2/Debug\" -I\"C:/TI/mspm0_sdk_2_12_00_08/source/third_party/CMSIS/Core/Include\" -I\"C:/TI/mspm0_sdk_2_12_00_08/source\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "C:/Users/mifist/Desktop/874/RGB_Control2/app/light_sensor.c"
+   },
+   {
+      "directory" : "C:/Users/mifist/Desktop/874/RGB_Control2/Debug",
+      "command"   : "clang++ -D__MSPM0L1306__ -D__USE_SYSCONFIG__ -I\"C:/Users/mifist/Desktop/874/RGB_Control2\" -I\"C:/Users/mifist/Desktop/874/RGB_Control2/Debug\" -I\"C:/TI/mspm0_sdk_2_12_00_08/source/third_party/CMSIS/Core/Include\" -I\"C:/TI/mspm0_sdk_2_12_00_08/source\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/armv7em-ti-none-eabihf/c++/v1\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c++/v1\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/lib/clang/22/include\" -isystem\"D:/ccs/tools/compiler/ti-cgt-armllvm_5.1.1.LTS/include/c\" -xc",
+      "file"      : "C:/Users/mifist/Desktop/874/RGB_Control2/hal/timebase.c"
    }
 ]

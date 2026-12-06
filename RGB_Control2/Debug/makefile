@@ -15,9 +15,12 @@ ORDERED_OBJS += \
 "./ti_msp_dl_config.o" \
 "./startup_mspm0l130x_ticlang.o" \
 "./app/cli.o" \
+"./app/light_sensor.o" \
 "./app/modes.o" \
 "./app/rgb_led.o" \
+"./hal/adc.o" \
 "./hal/pwm.o" \
+"./hal/timebase.o" \
 "./hal/uart.o" \
 $(GEN_CMDS__FLAG) \
 -Wl,-ldevice.cmd.genlibs \
@@ -146,8 +149,8 @@ RGB_Control2.out: $(OBJS) $(GEN_CMDS)
 # Other Targets
 clean:
 	-$(RM) $(GEN_MISC_FILES__QUOTED)$(GEN_FILES__QUOTED)$(EXE_OUTPUTS__QUOTED)
-	-$(RM) "empty copy.o" "empty.o" "ti_msp_dl_config.o" "startup_mspm0l130x_ticlang.o" "app\cli.o" "app\modes.o" "app\rgb_led.o" "hal\pwm.o" "hal\uart.o" 
-	-$(RM) "empty copy.d" "empty.d" "ti_msp_dl_config.d" "startup_mspm0l130x_ticlang.d" "app\cli.d" "app\modes.d" "app\rgb_led.d" "hal\pwm.d" "hal\uart.d" 
+	-$(RM) "empty copy.o" "empty.o" "ti_msp_dl_config.o" "startup_mspm0l130x_ticlang.o" "app\cli.o" "app\light_sensor.o" "app\modes.o" "app\rgb_led.o" "hal\adc.o" "hal\pwm.o" "hal\timebase.o" "hal\uart.o" 
+	-$(RM) "empty copy.d" "empty.d" "ti_msp_dl_config.d" "startup_mspm0l130x_ticlang.d" "app\cli.d" "app\light_sensor.d" "app\modes.d" "app\rgb_led.d" "hal\adc.d" "hal\pwm.d" "hal\timebase.d" "hal\uart.d" 
 	-@echo ' '
 
 .PHONY: all clean dependents
