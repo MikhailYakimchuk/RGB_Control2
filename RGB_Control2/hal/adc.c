@@ -13,14 +13,15 @@ void ADC_Init(void)
 {
     DL_ADC12_enableInterrupt(
         ADC12_0_INST,
-        DL_ADC12_INTERRUPT_MEM0_RESULT_LOADED);
+        DL_ADC12_INTERRUPT_MEM0_RESULT_LOADED |
+        DL_ADC12_INTERRUPT_MEM1_RESULT_LOADED);
 
     NVIC_EnableIRQ(ADC12_0_INST_INT_IRQN);
 }
 
 void ADC_Process(uint32_t now)
 {
-    if (busy || 
+    if (busy ||
         (now - lastMeasurement < ADC_INTERVAL_MS))
     {
         return;
@@ -52,6 +53,14 @@ void ADC12_0_INST_IRQHandler(void)
             results[ADC_LIGHT] = DL_ADC12_getMemResult(
                 ADC12_0_INST,
                 DL_ADC12_MEM_IDX_0);
+
+            break;
+
+        case DL_ADC12_IIDX_MEM1_RESULT_LOADED:
+
+            results[ADC_TEMPERATURE] = DL_ADC12_getMemResult(
+                ADC12_0_INST,
+                DL_ADC12_MEM_IDX_1);
 
             busy = false;
 

@@ -6,11 +6,13 @@
 static volatile uint8_t rxBuffer[UART_BUFFER_SIZE];
 static volatile uint16_t head = 0;
 static volatile uint16_t tail = 0;
+static volatile bool rxOverflow = false;
 
 void UART_Init(void)
 {
     head = 0;
     tail = 0;
+    rxOverflow = false;
 
     DL_UART_Main_enableInterrupt(
         UART_0_INST,
@@ -47,6 +49,28 @@ bool UART_ReadByte(uint8_t *data)
     return true;
 }
 
+bool UART_TakeRxOverflow(void)
+{
+    if (!rxOverflow)
+    {
+        return false;
+    }
+
+    NVIC_DisableIRQ(UART_0_INST_INT_IRQN);
+
+    bool overflow = rxOverflow;
+
+    if (overflow)
+    {
+        tail = head;
+        rxOverflow = false;
+    }
+
+    NVIC_EnableIRQ(UART_0_INST_INT_IRQN);
+
+    return overflow;
+}
+
 void UART_0_INST_IRQHandler(void)
 {
     switch (DL_UART_Main_getPendingInterrupt(UART_0_INST))
@@ -61,10 +85,19 @@ void UART_0_INST_IRQHandler(void)
                 uint16_t next =
                     (head + 1U) % UART_BUFFER_SIZE;
 
+                if (rxOverflow)
+                {
+                    continue;
+                }
+
                 if (next != tail)
                 {
                     rxBuffer[head] = data;
                     head = next;
+                }
+                else
+                {
+                    rxOverflow = true;
                 }
             }
             break;

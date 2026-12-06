@@ -27,13 +27,17 @@ const UART1  = UART.addInstance();
 /**
  * Write custom configuration values to the imported modules.
  */
-ADC121.$name              = "ADC12_0";
-ADC121.enableDMA          = false;
-ADC121.sampClkSrc         = "DL_ADC12_CLOCK_ULPCLK";
-ADC121.enabledInterrupts  = ["DL_ADC12_INTERRUPT_MEM0_RESULT_LOADED"];
-ADC121.sampleTime0        = "62.5ns";
-ADC121.adcMem0chansel     = "DL_ADC12_INPUT_CHAN_12";
-ADC121.peripheral.$assign = "ADC0";
+ADC121.$name                 = "ADC12_0";
+ADC121.enableDMA             = false;
+ADC121.sampClkSrc            = "DL_ADC12_CLOCK_ULPCLK";
+ADC121.adcMem0chansel        = "DL_ADC12_INPUT_CHAN_12";
+ADC121.samplingOperationMode = "sequence";
+ADC121.endAdd                = 1;
+ADC121.adcMem1chansel        = "DL_ADC12_INPUT_CHAN_9";
+ADC121.enabledInterrupts     = ["DL_ADC12_INTERRUPT_MEM0_RESULT_LOADED","DL_ADC12_INTERRUPT_MEM1_RESULT_LOADED"];
+ADC121.sampleTime0           = "10 us";
+ADC121.peripheral.$assign    = "ADC0";
+ADC121.adcPin9Config.$name   = "ti_driverlib_gpio_GPIOPinGeneric5";
 
 const Board = scripting.addModule("/ti/driverlib/Board", {}, false);
 
@@ -91,6 +95,7 @@ UART1.rxPinConfig.$name        = "ti_driverlib_gpio_GPIOPinGeneric4";
  * version of the tool will not impact the pinmux you originally saw.  These lines can be completely deleted in order to
  * re-solve from scratch.
  */
+ADC121.peripheral.adcPin9.$suggestSolution = "PA15";
 Board.peripheral.$suggestSolution          = "DEBUGSS";
 Board.peripheral.swclkPin.$suggestSolution = "PA20";
 Board.peripheral.swdioPin.$suggestSolution = "PA19";

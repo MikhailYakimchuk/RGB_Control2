@@ -4,16 +4,27 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>
+#include <math.h>
 
 #define CLI_BUFFER_SIZE 64U
+
 #define RGB_MAX 255L
 #define RGB_MIN 0L
 #define NUMBER_BASE 10
 
 #define MONITOR_INTERVAL_MS 500U
+#define TEMP_SCALE 100
 
 #define CHAR_BACKSPACE 0x08U
 #define CHAR_DELETE 0x7FU
+
+typedef enum
+{
+    MONITOR_NONE,
+    MONITOR_LIGHT,
+    MONITOR_TEMPERATURE
+
+} MonitorType;
 
 static const CLI_Driver *cli;
 
@@ -21,8 +32,10 @@ static char command[CLI_BUFFER_SIZE];
 static uint16_t position = 0;
 
 static bool overflow = false;
-static bool lightMonitor = false;
 static bool previousCR = false;
+static bool discardInput = false;
+
+static MonitorType monitor = MONITOR_NONE;
 
 static uint32_t lastUpdate = 0;
 
@@ -38,6 +51,7 @@ static void CLI_Help(void)
         "get rgb       - Current RGB color\r\n"
         "rgb R G B     - Set RGB color\r\n"
         "get light     - Live light level\r\n"
+        "get temp      - Live temperature\r\n"
     );
 }
 
@@ -73,6 +87,63 @@ static void CLI_PrintLight(void)
              (unsigned)cli->getLight());
 
     cli->sendString(response);
+}
+
+static void CLI_PrintTemperature(void)
+{
+    char response[CLI_BUFFER_SIZE];
+
+    float temperature = cli->getTemperature();
+
+    if (!isfinite(temperature))
+    {
+        cli->sendString(
+            "\rTemperature: Sensor error    ");
+
+        return;
+    }
+
+    long scaled = (long)(
+        temperature * TEMP_SCALE +
+        (temperature >= 0.0f ? 0.5f : -0.5f));
+
+    long absolute = labs(scaled);
+
+    snprintf(response, sizeof(response),
+             "\rTemperature: %s%ld.%02ld C    ",
+             scaled < 0 ? "-" : "",
+             absolute / TEMP_SCALE,
+             absolute % TEMP_SCALE);
+
+    cli->sendString(response);
+}
+
+static void CLI_PrintMonitor(void)
+{
+    switch (monitor)
+    {
+        case MONITOR_LIGHT:
+            CLI_PrintLight();
+            break;
+
+        case MONITOR_TEMPERATURE:
+            CLI_PrintTemperature();
+            break;
+
+        default:
+            break;
+    }
+}
+
+static void CLI_StartMonitor(
+    MonitorType type, uint32_t now)
+{
+    monitor = type;
+    lastUpdate = now;
+
+    cli->sendString("Press Enter to stop\r\n");
+
+    CLI_PrintMonitor();
 }
 
 static void CLI_Execute(char *text, uint32_t now)
@@ -150,13 +221,13 @@ static void CLI_Execute(char *text, uint32_t now)
 
         if (strcmp(argument, "light") == 0)
         {
-            lightMonitor = true;
-            lastUpdate = now;
+            CLI_StartMonitor(MONITOR_LIGHT, now);
+            return;
+        }
 
-            cli->sendString(
-                "Press Enter to stop\r\n");
-
-            CLI_PrintLight();
+        if (strcmp(argument, "temp") == 0)
+        {
+            CLI_StartMonitor(MONITOR_TEMPERATURE, now);
             return;
         }
     }
@@ -169,6 +240,7 @@ static void CLI_Execute(char *text, uint32_t now)
         {
             cli->sendString(
                 "ERROR: Enable mode 3 first\r\n");
+
             return;
         }
 
@@ -184,6 +256,7 @@ static void CLI_Execute(char *text, uint32_t now)
         {
             cli->sendString(
                 "ERROR: Use rgb R G B (0-255)\r\n");
+
             return;
         }
 
@@ -203,8 +276,9 @@ void CLI_Init(const CLI_Driver *driver)
 
     position = 0;
     overflow = false;
-    lightMonitor = false;
     previousCR = false;
+    discardInput = false;
+    monitor = MONITOR_NONE;
     lastUpdate = 0;
 }
 
@@ -212,9 +286,25 @@ void CLI_Process(uint32_t now)
 {
     uint8_t data;
 
-    while (cli->readByte(&data))
+    while (1)
     {
-        
+        if (cli->takeRxOverflow())
+        {
+            position = 0;
+            overflow = false;
+            previousCR = false;
+            discardInput = true;
+            monitor = MONITOR_NONE;
+
+            cli->sendString(
+                "\r\nERROR: UART RX overflow. Press Enter to resync\r\n");
+        }
+
+        if (!cli->readByte(&data))
+        {
+            break;
+        }
+
         if (data == '\n' && previousCR)
         {
             previousCR = false;
@@ -223,12 +313,22 @@ void CLI_Process(uint32_t now)
 
         previousCR = (data == '\r');
 
-        
-        if (lightMonitor)
+        if (discardInput)
         {
             if (data == '\r' || data == '\n')
             {
-                lightMonitor = false;
+                discardInput = false;
+                cli->sendString("\r\nOK: Ready\r\n");
+            }
+
+            continue;
+        }
+
+        if (monitor != MONITOR_NONE)
+        {
+            if (data == '\r' || data == '\n')
+            {
+                monitor = MONITOR_NONE;
 
                 cli->sendString(
                     "\r\nOK: Monitoring stopped\r\n");
@@ -237,7 +337,6 @@ void CLI_Process(uint32_t now)
             continue;
         }
 
-        
         if (data == '\r' || data == '\n')
         {
             cli->sendString("\r\n");
@@ -260,7 +359,6 @@ void CLI_Process(uint32_t now)
             continue;
         }
 
-        
         if (data == CHAR_BACKSPACE ||
             data == CHAR_DELETE)
         {
@@ -274,14 +372,12 @@ void CLI_Process(uint32_t now)
             continue;
         }
 
-        
         if (!isprint((unsigned char)data) &&
             data != '\t')
         {
             continue;
         }
 
-        
         if (!overflow)
         {
             if (position < CLI_BUFFER_SIZE - 1U)
@@ -299,12 +395,11 @@ void CLI_Process(uint32_t now)
         }
     }
 
-    
-    if (lightMonitor &&
+    if (monitor != MONITOR_NONE &&
         now - lastUpdate >= MONITOR_INTERVAL_MS)
     {
         lastUpdate = now;
 
-        CLI_PrintLight();
+        CLI_PrintMonitor();
     }
 }

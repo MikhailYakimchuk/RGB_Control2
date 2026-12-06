@@ -10,6 +10,7 @@ typedef struct
 {
     void (*sendString)(const char *text);
     bool (*readByte)(uint8_t *data);
+    bool (*takeRxOverflow)(void);
 
     void (*setMode)(Mode mode);
     Mode (*getMode)(void);
@@ -18,6 +19,7 @@ typedef struct
     RGB_Color (*getRGB)(void);
 
     uint8_t (*getLight)(void);
+    float (*getTemperature)(void);
 
 } CLI_Driver;
 
